@@ -1,10 +1,16 @@
 {
+  "name": "pindrop",
+  "version": "1.0.0",
+  "description": "Upload NFT metadata to IPFS with Pinata and batch-mint an ERC721 collection",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "upload": "node scripts/uploadMetadata.js",
+    "mint": "node scripts/mintNFT.js"
+  },
   "dependencies": {
-    "@openzeppelin/contracts": "^5.2.0",
     "axios": "^1.8.0",
     "dotenv": "^16.4.7",
-    "ethers": "^5.7.2",
-    "fs": "^0.0.1-security",
-    "pinata-web3": "^0.5.4"
+    "ethers": "^5.7.2"
   }
 }

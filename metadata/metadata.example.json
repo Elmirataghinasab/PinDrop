@@ -1,0 +1,14 @@
+[
+  {
+    "name": "My NFT #1",
+    "description": "The first NFT in the collection.",
+    "image": "ipfs://<IMAGE_CID_1>",
+    "attributes": [{ "trait_type": "Background", "value": "Blue" }]
+  },
+  {
+    "name": "My NFT #2",
+    "description": "The second NFT in the collection.",
+    "image": "ipfs://<IMAGE_CID_2>",
+    "attributes": [{ "trait_type": "Background", "value": "Pink" }]
+  }
+]

@@ -1,73 +1,113 @@
-# 🖼️ NFT Minting & Metadata Upload Project
+# 📌 PinDrop
 
-Welcome to the **NFT Minting & Metadata Upload Project**! This project enables users to mint NFTs and upload metadata seamlessly to the blockchain.
+Upload your NFT metadata to IPFS with **Pinata**, then batch-mint the whole collection to an **ERC721** contract in one command.
 
-## 🚀 Features
-- 🏗 Smart contract written in Solidity (`nft.sol`)
-- ⛓️ Integration with Ethereum blockchain
-- 📤 Metadata upload using `uploadMetadata.js`
-- 🎨 NFT minting functionality via `mintNFT.js`
-- 🔗 Compatible with IPFS & other storage solutions
+PinDrop is a small end-to-end NFT pipeline:
 
-## 📂 Project Structure
+1. **`NFTCollection.sol`**: an owner-only ERC721 contract (OpenZeppelin) where every token has its own metadata URI.
+2. **`uploadMetadata.js`**: pins each metadata object to IPFS through Pinata and saves the returned CIDs.
+3. **`mintNFT.js`**: reads those CIDs and mints one token per item, using `ipfs://<CID>` as the token URI.
+
+## ✨ Features
+
+- 🏗 ERC721 + `ERC721URIStorage` + `Ownable` (OpenZeppelin v5)
+- 📤 Batch upload of metadata to IPFS via the Pinata API
+- 🎨 Batch minting with `ipfs://` URIs that wallets and marketplaces can resolve
+- 💾 Upload progress is saved after every item, so a failure doesn't lose earlier uploads
+- 🔐 All keys and addresses come from `.env`, never from the code
+- 🧪 Foundry test suite with unit and fuzz tests
+
+## 📂 Project structure
+
 ```
-📁 project-folder
- ├── 📜 nft.sol            # Solidity smart contract for NFT minting
- ├── 📜 mintNFT.js         # Script to mint an NFT
- ├── 📜 uploadMetadata.js  # Script to upload metadata (this one is specific for pinata bridge)
- ├── 📜 README.md          # Project documentation (this file)
- ├── 📜 hashes.json        # To store ipfs hash and name of NFTs in the collection
- ├── 📜 abi.json           # to store abi of the nfts.sol contract
- ├── 📜 metadata.json      # Add it yourself as your collections Metadata
-```
-
-## 🛠️ Installation
-Ensure you have **Node.js** and **npm** installed before proceeding.
-
-1. Clone the repository:
-   ```sh
-   git clone https://github.com/Elmirataghinasab/NFT_Collection.git
-   cd your-repo-name
-   ```
-2. Install dependencies:
-   ```sh
-   npm install
-   ```
-3. Set up environment variables (if required) in a `.env` file.
-
-## 🎯 Usage
-### Mint an NFT
-Run the following command to mint an NFT:
-```sh
-node mintNFT.js
+├── src/NFTCollection.sol           # ERC721 contract
+├── script/Deploy.s.sol             # Foundry deploy script
+├── test/NFTCollection.t.sol        # Unit + fuzz tests
+├── scripts/uploadMetadata.js       # Pin metadata to IPFS (Pinata)
+├── scripts/mintNFT.js              # Mint one NFT per uploaded item
+├── metadata/metadata.example.json  # Example metadata, copy to metadata.json
+├── abi.json                        # Contract ABI used by mintNFT.js
+└── .env.example                    # Environment variables template
 ```
 
-### Upload Metadata
-To upload metadata, use:
-```sh
-node uploadMetadata.js
+## 🛠 Requirements
+
+- [Node.js](https://nodejs.org/) 18+
+- [Foundry](https://book.getfoundry.sh/getting-started/installation)
+- A [Pinata](https://app.pinata.cloud/) account (API key + secret)
+- An RPC URL and a funded wallet on the network you deploy to
+
+## 🚀 Getting started
+
+```bash
+git clone --recurse-submodules https://github.com/Elmirataghinasab/PinDrop.git
+cd PinDrop
+npm install
+forge build
+cp .env.example .env   # then fill in your values
 ```
 
-## 📜 Smart Contract
-The NFT contract (`nft.sol`) is written in Solidity and can be deployed to Ethereum-compatible networks like **Ethereum, Polygon, Binance Smart Chain (BSC)**, etc.
+## 🧪 Run the tests
 
-## 🏗️ Deployment
-You can deploy the smart contract using **Hardhat** or **Remix IDE** or **foundry**.
+```bash
+forge test
+```
 
-## 🛡 Security & Best Practices
-- ✅ Use **.env** for storing private keys securely
-- ✅ Ensure **gas optimization** for smart contract efficiency
-- ✅ Use **OpenZeppelin** contracts for better security
+## 📦 Usage
 
-## 📜 License
-This project is licensed under the MIT License.
+**1. Deploy the contract**
 
-## 🤝 Contributing
-Contributions are welcome! Feel free to fork this repository and submit pull requests.
+```bash
+source .env
+forge script script/Deploy.s.sol --rpc-url $RPC_URL --private-key $PRIVATE_KEY --broadcast
+```
+
+The collection name and symbol come from `COLLECTION_NAME` and `COLLECTION_SYMBOL` in `.env`. Put the deployed address in `CONTRACT_ADDRESS`.
+
+**2. Prepare your metadata**
+
+```bash
+cp metadata/metadata.example.json metadata/metadata.json
+```
+
+Edit `metadata/metadata.json`. Each item follows the standard [ERC721 metadata format](https://docs.opensea.io/docs/metadata-standards) (`name`, `description`, `image`, `attributes`). Upload your images to IPFS first and use their `ipfs://` links in `image`.
+
+**3. Upload the metadata to IPFS**
+
+```bash
+npm run upload
+```
+
+This writes `metadata/hashes.json` with the name and CID of every item.
+
+**4. Mint the collection**
+
+```bash
+npm run mint
+```
+
+Each item becomes a token owned by the contract owner, with `tokenURI = ipfs://<CID>`.
+
+## 📜 Contract
+
+| Function | Access | Description |
+|---|---|---|
+| `mintNFT(string metadataURI)` | owner | Mints the next token (ids start at 1) to the owner with the given URI, returns the id |
+| `totalMinted()` | anyone | Number of tokens minted so far |
+| `tokenURI(uint256 id)` | anyone | Metadata URI of a token |
+
+Plus everything from ERC721 and `Ownable` (`transferFrom`, `transferOwnership`, ...).
+
+## 🛡 Security notes
+
+- Never commit `.env`. It's already in `.gitignore`.
+- Use a separate wallet for deploying and minting, not your main one.
+- Try everything on a testnet (for example Sepolia) before mainnet.
+
+## 📄 License
+
+MIT
 
 ## 📩 Contact
-For any questions or inquiries, reach out via:
-- 📧 Email: taghinasab8395@gmail.com
----
-💙 **Star this repo** if you find it useful!
 
+Made by [Elmira Taghinasab](https://github.com/Elmirataghinasab)
